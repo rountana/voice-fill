@@ -1,0 +1,19 @@
+<form id="disabled-hidden-form">
+  <!-- Should be scanned -->
+  <input data-voice-field="email" type="email" id="email" />
+
+  <!-- Excluded: disabled -->
+  <input data-voice-field="disabled-field" type="text" disabled />
+
+  <!-- Excluded: type=hidden -->
+  <input type="hidden" name="csrf" value="token123" />
+
+  <!-- Excluded: type=password (security) -->
+  <input data-voice-field="password" type="password" id="password" />
+
+  <!-- Excluded: type=submit -->
+  <input type="submit" value="Submit" />
+
+  <!-- Excluded: display:none -->
+  <input type="text" id="hidden-text" style="display:none" />
+</form>

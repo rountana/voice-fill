@@ -1,0 +1,32 @@
+{
+  "name": "voicefill",
+  "version": "0.1.0",
+  "description": "Voice-controlled form filling SDK",
+  "type": "module",
+  "main": "./dist/voicefill.umd.cjs",
+  "module": "./dist/voicefill.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --config vite.lib.config.ts",
+    "typecheck": "tsc --noEmit",
+    "server": "node demo/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:evals": "tsx tests/evals/run-evals.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0",
+    "@vitest/coverage-v8": "^1.6.0",
+    "jsdom": "^24.1.0",
+    "msw": "^2.3.0",
+    "tsx": "^4.11.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.2.0",
+    "vitest": "^1.6.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0"
+  }
+}

@@ -1,0 +1,11 @@
+<form id="mixed-form">
+  <!-- Annotated: deterministic key -->
+  <input data-voice-field="email" type="email" id="email" name="email" />
+
+  <!-- Unannotated: inferred from label -->
+  <label for="phone">Phone Number</label>
+  <input type="tel" id="phone" name="phone" />
+
+  <!-- Unannotated: inferred from aria-label only -->
+  <input type="text" aria-label="Company Name" name="company" />
+</form>

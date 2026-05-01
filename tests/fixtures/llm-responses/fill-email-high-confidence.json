@@ -1,0 +1,6 @@
+{
+  "action": "fill",
+  "field": "email",
+  "value": "test@example.com",
+  "confidence": "high"
+}

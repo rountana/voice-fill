@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceFill Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #F9FAFB;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    h1 { font-size: 22px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #6B7280; margin-bottom: 32px; }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+    label { font-size: 13px; font-weight: 600; color: #374151; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #111827;
+      background: #fff;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #4F46E5; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .commands {
+      background: #F3F4F6;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 28px;
+    }
+    .commands h2 { font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 10px; }
+    .commands ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .commands li { font-size: 13px; color: #4B5563; }
+    .commands li code {
+      background: #E5E7EB;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #374151;
+    }
+
+    .setup-notice {
+      font-size: 12px;
+      color: #9CA3AF;
+      text-align: center;
+      margin-top: 24px;
+    }
+    .setup-notice a { color: #4F46E5; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>VoiceFill Demo</h1>
+    <p class="subtitle">Click the mic button (bottom-right) and speak a command.</p>
+
+    <form id="demo-form" autocomplete="off">
+      <div class="row">
+        <div class="field-group">
+          <label for="firstName">First name</label>
+          <input id="firstName" name="firstName" type="text"
+                 data-voice-field="firstName" placeholder="Jane" />
+        </div>
+        <div class="field-group">
+          <label for="lastName">Last name</label>
+          <input id="lastName" name="lastName" type="text"
+                 data-voice-field="lastName" placeholder="Smith" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email"
+               data-voice-field="email" placeholder="jane@example.com" />
+      </div>
+
+      <div class="field-group">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel"
+               data-voice-field="phone" placeholder="+1 555 000 0000" />
+      </div>
+
+      <div class="field-group">
+        <label for="country">Country</label>
+        <select id="country" name="country" data-voice-field="country">
+          <option value="">Select…</option>
+          <option value="us">United States</option>
+          <option value="gb">United Kingdom</option>
+          <option value="ca">Canada</option>
+          <option value="au">Australia</option>
+          <option value="in">India</option>
+          <option value="de">Germany</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes"
+                  data-voice-field="notes" placeholder="Anything else?"></textarea>
+      </div>
+    </form>
+
+    <div class="commands">
+      <h2>Try saying…</h2>
+      <ul>
+        <li><code>Set first name to Jane</code></li>
+        <li><code>Fill in last name with Smith</code></li>
+        <li><code>Set email to jane@example.com</code></li>
+        <li><code>Set country to United Kingdom</code></li>
+        <li><code>Clear the notes field</code></li>
+        <li><code>Go to phone</code> / <code>Next field</code></li>
+      </ul>
+    </div>
+
+    <p class="setup-notice">
+      Make sure <code>demo/server.js</code> is running on port 3001.
+      See the <a href="https://github.com/your-org/voicefill" target="_blank">README</a> for setup.
+    </p>
+  </div>
+
+  <script type="module">
+    import { VoiceFill } from 'voicefill'
+
+    VoiceFill.init({
+      scope: '#demo-form',
+
+      // Route LLM calls through the local proxy server (demo/server.js)
+      llmFetch: async (prompt) => {
+        const res = await fetch('http://localhost:3001/api/voice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt }),
+        })
+        if (!res.ok) throw new Error(`Proxy error ${res.status}`)
+        const { text } = await res.json()
+        return text
+      },
+    })
+
+    // Optional: log events to the console while developing
+    VoiceFill.on('intent',        d => console.log('[VoiceFill] intent',        d))
+    VoiceFill.on('field-updated', d => console.log('[VoiceFill] field-updated', d))
+    VoiceFill.on('error',         d => console.error('[VoiceFill] error',        d))
+  </script>
+</body>
+</html>
